@@ -38,3 +38,14 @@ export function collectRequiredFields(state, validationConfig = {}) {
 export function isRequiredField(state, name, validationConfig = {}) {
   return collectRequiredFields(state, validationConfig).includes(name);
 }
+
+export function tabHasErrors(tabKey, errors = {}, fieldTabs = {}) {
+  return Object.keys(errors || {}).some((fieldName) => {
+    const items = errors[fieldName];
+    return Array.isArray(items) && items.length > 0 && fieldTabs[fieldName] === tabKey;
+  });
+}
+
+export function firstTabWithErrors(tabKeys = [], errors = {}, fieldTabs = {}) {
+  return (tabKeys || []).find((tabKey) => tabHasErrors(tabKey, errors, fieldTabs)) || null;
+}

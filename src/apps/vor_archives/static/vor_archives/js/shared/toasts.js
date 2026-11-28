@@ -43,6 +43,10 @@ export const VOR_TOASTS = {
     title: "Произведение добавлено в список",
     message: ({ title }) => (title ? `Название: ${title}` : ""),
   },
+  workCreatedAndAttached: {
+    title: "Произведение создано и добавлено в список",
+    message: ({ title }) => (title ? `Название: ${title}` : ""),
+  },
   workSaved: {
     title: "Произведение изменено",
     message: ({ oldTitle, title, changedFields }) => formatEditMessage(oldTitle, title, changedFields),
@@ -132,6 +136,12 @@ export const vorNotify = {
   workAttached({ title, url }, onOpen) {
     notify.success(VOR_TOASTS.workAttached.title, {
       message: VOR_TOASTS.workAttached.message({ title }),
+      action: url ? openAction(() => onOpen?.(url)) : null,
+    });
+  },
+  workCreatedAndAttached({ title, url }, onOpen) {
+    notify.success(VOR_TOASTS.workCreatedAndAttached.title, {
+      message: VOR_TOASTS.workCreatedAndAttached.message({ title }),
       action: url ? openAction(() => onOpen?.(url)) : null,
     });
   },

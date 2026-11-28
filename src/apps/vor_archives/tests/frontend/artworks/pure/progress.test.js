@@ -5,6 +5,7 @@ import {
   progressCh,
   clampProgress,
   parseProgressDraft,
+  resolveWorkProgressMeta,
 } from "@vor/artworks/pure/progress";
 
 describe("progressValueLabel", () => {
@@ -80,5 +81,64 @@ describe("parseProgressDraft", () => {
   });
   it("returns null for undefined draft", () => {
     expect(parseProgressDraft(undefined)).toBeNull();
+  });
+});
+
+describe("resolveWorkProgressMeta", () => {
+  const progressConfig = {
+    subtypeField: {
+      type_sub: "subKind",
+    },
+    rules: {
+      type_bounded: { maxField: "limitVal", unit: "u1", step: 1 },
+      type_unbounded: { maxField: null, unit: "u2", step: 0.5 },
+      type_sub: {
+        sub_a: { maxField: "subAVal", unit: "ua", step: 1 },
+        sub_b: { maxField: "subBVal", unit: "ub", step: 2 },
+      },
+    },
+  };
+
+  it("resolves maximum, unit and step for bounded type", () => {
+    expect(resolveWorkProgressMeta({ workType: "type_bounded", limitVal: "320" }, progressConfig)).toEqual({
+      maximum: 320,
+      unit: "u1",
+      step: 1,
+    });
+  });
+
+  it("returns null maximum when limit field is empty, zero or invalid", () => {
+    expect(resolveWorkProgressMeta({ workType: "type_bounded", limitVal: "" }, progressConfig).maximum).toBeNull();
+    expect(resolveWorkProgressMeta({ workType: "type_bounded", limitVal: 0 }, progressConfig).maximum).toBeNull();
+    expect(resolveWorkProgressMeta({ workType: "type_bounded", limitVal: -10 }, progressConfig).maximum).toBeNull();
+  });
+
+  it("resolves unbounded type with custom step", () => {
+    expect(resolveWorkProgressMeta({ workType: "type_unbounded" }, progressConfig)).toEqual({
+      maximum: null,
+      unit: "u2",
+      step: 0.5,
+    });
+  });
+
+  it("resolves subtyped rules based on subtypeField", () => {
+    expect(resolveWorkProgressMeta({ workType: "type_sub", subKind: "sub_b", subBVal: 12 }, progressConfig)).toEqual({
+      maximum: 12,
+      unit: "ub",
+      step: 2,
+    });
+  });
+
+  it("falls back safely when workType or subtype is unknown", () => {
+    expect(resolveWorkProgressMeta({ workType: "unknown" }, progressConfig)).toEqual({
+      maximum: null,
+      unit: "",
+      step: 1,
+    });
+    expect(resolveWorkProgressMeta({ workType: "type_sub", subKind: "missing" }, progressConfig)).toEqual({
+      maximum: null,
+      unit: "",
+      step: 1,
+    });
   });
 });

@@ -30,3 +30,31 @@ export function parseProgressDraft(draft) {
   const parsed = Number(raw);
   return Number.isNaN(parsed) ? null : parsed;
 }
+
+export function resolveWorkProgressMeta(state, progressConfig = {}) {
+  const rules = progressConfig.rules || {};
+  const subtypeFieldByType = progressConfig.subtypeField || {};
+  const typeKey = state?.workType;
+  let rule = typeKey ? rules[typeKey] : null;
+  const subtypeField = typeKey ? subtypeFieldByType[typeKey] : null;
+  if (rule && subtypeField) {
+    const subtypeValue = state?.[subtypeField];
+    rule = subtypeValue ? rule[subtypeValue] : null;
+  }
+  if (!rule) {
+    return { maximum: null, unit: "", step: 1 };
+  }
+  let maximum = null;
+  if (rule.maxField) {
+    const raw = state?.[rule.maxField];
+    const parsed = raw === "" || raw == null ? NaN : Number(raw);
+    if (Number.isFinite(parsed) && parsed > 0) {
+      maximum = parsed;
+    }
+  }
+  return {
+    maximum,
+    unit: rule.unit || "",
+    step: Number(rule.step || 1),
+  };
+}
