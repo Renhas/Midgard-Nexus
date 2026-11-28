@@ -1,30 +1,449 @@
 /* ============================================
-    VOR Archives — Artwork add
+    VOR Archives — Artwork add (Split-View 70/30 + Tabs)
     ============================================ */
 
-/* --- Search suggestions --- */
-.vor-add__search {
-  position: relative;
-  z-index: var(--z-overlay-bar);
+/* --- Shell & single-row top bar --- */
+.vor-overlay--add {
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  padding-bottom: 1rem;
+}
+
+.vor-overlay--add .vor-overlay__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
   flex-shrink: 0;
   margin-bottom: 1rem;
 }
 
-.vor-add__search .vor-view__title {
+.vor-add__topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.vor-add__types {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.vor-add__type-btn {
+  padding: 0.35rem 0.65rem;
+  font-size: 0.8125rem;
+}
+
+.vor-add__panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-bottom: 0.75rem;
+  margin-bottom: 0.85rem;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.vor-add__tabs {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.vor-add__tab-btn {
+  position: relative;
+  padding: 0.35rem 0.8rem;
+  font-size: 0.8125rem;
+}
+
+.vor-add__tab-btn--error {
+  border-color: var(--error);
+  color: var(--error);
+}
+
+.vor-add__tab-dot {
+  width: 0.4rem;
+  height: 0.4rem;
+  border-radius: 50%;
+  background-color: var(--error);
+  flex-shrink: 0;
+}
+
+.vor-add__topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+
+.vor-add__attach-switch {
+  font-size: 0.8125rem;
+  color: var(--text-primary);
+}
+
+.vor-add__create-another {
+  padding-left: 0;
+  font-size: 0.8125rem;
+  color: var(--text-primary);
+  user-select: none;
+}
+
+.vor-add__save-btn {
+  padding: 0.35rem 0.95rem;
+  font-size: 0.8125rem;
+}
+
+.vor-overlay--add .vor-overlay__body {
+  max-width: 1520px;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.vor-create-form {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* --- Split-View (70/30) --- */
+.vor-add__layout {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(320px, 3fr);
+  column-gap: 1.25rem;
+  align-items: stretch;
+}
+
+.vor-add__layout--solo {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.vor-add__main {
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
   margin-bottom: 0;
+  overflow: visible;
+}
+
+.vor-add__tab-panel {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* --- Main tab: Cover + Links column & Title + Metadata + Description column --- */
+.vor-add__main-grid {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  column-gap: 1.25rem;
+  align-items: stretch;
+}
+
+.vor-add__cover-col {
+  width: 260px;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  min-height: 0;
+}
+
+.vor-add__links-box {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.vor-add__field--link {
+  width: 100%;
+}
+
+.vor-add__field--link .vor-link__input {
+  flex: 1;
+  min-width: 0;
+}
+
+.vor-add__main-col {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.vor-add__title-block {
+  position: relative;
+  z-index: var(--z-raised);
+  flex-shrink: 0;
 }
 
 .vor-add__title-wrap {
   position: relative;
 }
 
+.vor-add__title-input {
+  width: 100%;
+  text-align: left;
+  font-size: 1.35rem;
+  font-weight: 600;
+  padding: 0.45rem 2rem 0.45rem 0.75rem;
+}
+
 .vor-add__title-wrap .vor-add__req-star {
   position: absolute;
-  right: 0.85rem;
+  right: 0.7rem;
   top: 50%;
   transform: translateY(-50%);
-  font-size: 1.35rem;
+  font-size: 1.25rem;
   pointer-events: none;
+}
+
+.vor-add__meta-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  flex-shrink: 0;
+}
+
+.vor-add__meta-row--top {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.5rem;
+  min-height: 2.25rem;
+}
+
+.vor-add__meta-row--params {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  column-gap: 1rem;
+  align-items: center;
+  min-height: 2.5rem;
+}
+
+.vor-add__meta-slot {
+  min-width: 0;
+  min-height: 2.5rem;
+  display: flex;
+  align-items: center;
+}
+
+.vor-add__desc {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.vor-add__desc .vor-inline__desc {
+  flex: 1 1 auto;
+  min-height: 4.5rem;
+  height: auto;
+  max-height: 100%;
+  resize: none;
+  overflow-y: auto;
+}
+
+/* --- Attributes tab (chips) --- */
+.vor-add__attrs-header {
+  margin-bottom: 1rem;
+}
+
+.vor-add__attrs-header h3 {
+  margin-bottom: 0.25rem;
+}
+
+.vor-add__hint {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: 0.8125rem;
+}
+
+.vor-add__chips-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+}
+
+.vor-add__chips-stack .vor-view__attrs {
+  padding: 0.65rem 0.8rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border);
+  background-color: var(--bg-input);
+}
+
+.vor-add__chips-stack .vor-field__label {
+  min-width: 6.5rem;
+}
+
+/* --- Relations tab (embedded block inside left panel) --- */
+.vor-add__relations-wrap {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.vor-add__relations {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 12rem;
+  max-height: none;
+  margin-bottom: 0;
+  background-color: var(--bg-input);
+  overflow: hidden;
+}
+
+.vor-add__relations .vor-relations__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+  border-bottom: 1px solid var(--border);
+  padding: 0 0 0.5rem;
+  min-height: 0;
+}
+
+.vor-add__relations .vor-relations__head-side {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 0;
+}
+
+.vor-add__relations .vor-relations__title {
+  text-align: left;
+  margin: 0;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--text-secondary);
+  font-weight: 600;
+  flex: 1;
+}
+
+.vor-add__relations .vor-relations__list,
+.vor-add__relations .vor-relation-add {
+  flex: 1;
+  min-height: 0;
+}
+
+/* --- Right sidebar: User tracking (30%) --- */
+.vor-add__tracking {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  margin-bottom: 0;
+  overflow: visible;
+}
+
+.vor-add__tracking > h3 {
+  flex-shrink: 0;
+}
+
+.vor-add__tracking-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.vor-add__tracking-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7rem;
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.vor-add__tracking-group:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.vor-add__tracking-group .vor-add__field {
+  margin-bottom: 0;
+}
+
+.vor-add__tracking-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.vor-add__tracking-block .vor-field__label {
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+}
+
+.vor-add__owned-platforms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.vor-add__privacy-switch {
+  margin-top: 0.2rem;
+}
+
+/* --- Fields, suggestions & validation errors --- */
+.vor-add__field {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  min-width: 0;
+}
+
+.vor-add__field-control {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.vor-add__field .vor-field__label {
+  flex: 0 0 auto;
+  white-space: nowrap;
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+}
+
+.vor-add__field .vor-status-dropdown,
+.vor-add__field .vor-date__wrap,
+.vor-add__select {
+  flex: 0 0 auto;
+  min-width: 0;
+}
+
+.vor-add__link {
+  width: 100%;
+}
+
+.vor-add__subtitle {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 0.9rem;
+  margin: 0 0 0.45rem;
+  color: var(--text-secondary);
+  flex-shrink: 0;
+}
+
+.vor-add__info .vor-view__desc {
+  grid-column: auto;
+  grid-row: auto;
 }
 
 .vor-inline__title--invalid,
@@ -52,12 +471,6 @@
   border-radius: var(--radius-sm);
   max-height: 240px;
   overflow-y: auto;
-}
-
-.vor-add__warning {
-  margin-top: 0.4rem;
-  color: var(--error);
-  font-size: 0.8125rem;
 }
 
 .vor-suggestion-item {
@@ -90,30 +503,18 @@
   position: absolute;
   z-index: var(--z-popover-raised);
   left: 0;
-  top: calc(100% + 6px);
-  padding: 0.45rem 0.8rem;
+  top: calc(100% + 4px);
+  padding: 0.35rem 0.65rem;
   border-radius: var(--radius-sm);
   background-color: rgb(from var(--action-delete) r g b / 18%);
   border: 1px solid var(--error);
   color: var(--error);
-  font-size: 0.95rem;
+  font-size: 0.85rem;
   font-weight: 500;
-  line-height: 1.35;
+  line-height: 1.3;
   white-space: nowrap;
   pointer-events: none;
   box-shadow: var(--shadow-error);
-}
-
-.vor-add__title-wrap .vor-add__error {
-  left: 50%;
-  transform: translateX(-50%);
-  text-align: center;
-}
-
-.vor-add__error--under-center {
-  top: calc(100% + 8px);
-  white-space: normal;
-  max-width: calc(100% - 2rem);
 }
 
 .vor-add__req-star {
@@ -163,259 +564,6 @@
   color: var(--accent-vor);
 }
 
-.vor-attach-form {
-  margin-top: 0.85rem;
-}
-
-/* --- Layout shell --- */
-.vor-overlay--add .vor-overlay__bar {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: start;
-  justify-content: initial;
-}
-
-.vor-add__back-btn {
-  justify-self: start;
-}
-
-.vor-add__bar-spacer {
-  min-width: 0;
-}
-
-.vor-add__types {
-  display: flex;
-  align-items: flex-start;
-  gap: 0.5rem;
-}
-
-.vor-add__type-btn {
-  width: 4rem;
-  height: 4rem;
-  padding: 0;
-  font-size: 1.75rem;
-}
-
-.vor-add__type-btn i {
-  font-size: 1.75rem;
-  line-height: 1;
-}
-
-.vor-overlay--add {
-  height: 100%;
-  min-height: 0;
-  overflow: hidden;
-  padding-bottom: 0.85rem;
-}
-
-.vor-overlay--add .vor-overlay__bar {
-  flex-shrink: 0;
-}
-
-.vor-overlay--add .vor-overlay__body {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-}
-
-.vor-create-form {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-}
-
-.vor-add__hero {
-  flex: 1;
-  min-height: 0;
-  display: grid;
-  grid-template-columns: 260px minmax(0, 1fr) 330px;
-  grid-template-rows: minmax(0, 1fr);
-  column-gap: 1.5rem;
-  align-items: stretch;
-}
-
-.vor-add__hero .vor-cover__wrap {
-  align-self: start;
-}
-
-/* --- Columns --- */
-.vor-add__info {
-  grid-column: 2;
-  grid-row: 1;
-  display: flex;
-  flex-direction: column;
-  min-height: 0;
-  height: 100%;
-  overflow: visible;
-  position: relative;
-  z-index: var(--z-raised);
-}
-
-.vor-add__info > h3 {
-  flex-shrink: 0;
-}
-
-.vor-add__info-fields {
-  flex: 0 0 auto;
-}
-
-.vor-add__desc {
-  flex: 1 1 auto;
-  min-height: 0;
-  display: flex;
-  flex-direction: column;
-}
-
-.vor-add__desc .vor-inline__desc {
-  flex: 1 1 auto;
-  min-height: 3.5rem;
-  height: auto;
-  max-height: 100%;
-  resize: none;
-  overflow-y: auto;
-}
-
-.vor-add__info,
-.vor-add__attrs,
-.vor-add__relations,
-.vor-add__side {
-  margin-bottom: 0;
-  min-width: 0;
-}
-
-.vor-add__side {
-  grid-column: 3;
-  grid-row: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-  min-height: 0;
-  height: 100%;
-}
-
-/* --- Overrides for unified relations head in add overlay --- */
-.vor-add__relations .vor-relations__head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.5rem;
-  margin-bottom: 0.85rem;
-  border-bottom: none;
-  padding: 0;
-  min-height: 0;
-}
-
-.vor-add__relations .vor-relations__head-side {
-  display: flex;
-  align-items: center;
-  gap: 0.35rem;
-  min-height: 0;
-}
-
-.vor-add__relations .vor-relations__title {
-  text-align: left;
-  margin: 0;
-  font-size: 0.85rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-  color: var(--text-secondary);
-  font-weight: 600;
-  flex: 1;
-}
-
-.vor-add__attrs {
-  flex: 0 0 auto;
-}
-
-.vor-add__relations {
-  flex: 1 1 auto;
-  display: flex;
-  flex-direction: column;
-  min-height: 8rem;
-  max-height: none;
-  overflow: hidden;
-}
-
-.vor-add__relations .vor-relations__list,
-.vor-add__relations .vor-relation-add {
-  flex: 1;
-  min-height: 0;
-}
-
-.vor-add__attrs .sidebar-accordion + .sidebar-accordion {
-  margin-top: 0.45rem;
-}
-
-.vor-add__attrs .sidebar-accordion__body {
-  max-height: 220px;
-  overflow-y: auto;
-}
-
-/* --- Fields --- */
-.vor-add__field {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  margin-bottom: 0.7rem;
-}
-
-.vor-add__field-control {
-  position: relative;
-}
-
-.vor-add__field .vor-field__label {
-  flex: 0 0 7.5rem;
-  color: var(--text-secondary);
-  font-size: 0.9rem;
-}
-
-.vor-add__field .vor-status-dropdown,
-.vor-add__field .vor-date__wrap,
-.vor-add__link,
-.vor-add__select {
-  flex: 1;
-  min-width: 0;
-}
-
-.vor-add__link {
-  width: 100%;
-}
-
-.vor-add__subtitle {
-  text-transform: none;
-  letter-spacing: 0;
-  font-size: 0.95rem;
-  margin-top: 0.35rem;
-  margin-bottom: 0.5rem;
-  color: var(--text-secondary);
-  flex-shrink: 0;
-}
-
-.vor-add__info .vor-view__desc {
-  grid-column: auto;
-  grid-row: auto;
-}
-
-.vor-add__footer {
-  display: flex;
-  justify-content: center;
-  flex-shrink: 0;
-  margin-top: 0.75rem;
-}
-
-.vor-add__save {
-  min-width: min(32rem, 90%);
-  min-height: 3.5rem;
-  padding: 0.7rem 3.2rem;
-  font-size: 1.25rem;
-}
-
-.vor-add__save i {
-  font-size: 1.4rem;
-}
-
 .vor-add__to-list {
   width: 100%;
 }
@@ -436,6 +584,12 @@
 }
 
 /* --- Responsive --- */
+@media (width <= 1100px) {
+  .vor-overlay--add .vor-overlay__bar {
+    flex-wrap: wrap;
+  }
+}
+
 @media (width <= 900px) {
   #vor-overlay:has(.vor-overlay--add) {
     overflow: auto;
@@ -447,52 +601,28 @@
     overflow: visible;
   }
 
-  .vor-overlay--add .vor-overlay__bar {
-    grid-template-columns: 1fr;
-    justify-items: start;
-  }
-
-  .vor-add__types {
-    justify-self: center;
-  }
-
-  .vor-add__bar-spacer {
-    display: none;
-  }
-
-  .vor-add__hero {
+  .vor-add__layout {
     flex: none;
     height: auto;
     grid-template-columns: 1fr;
-    grid-template-rows: auto;
+    row-gap: 1rem;
   }
 
-  .vor-add__info,
-  .vor-add__side {
-    grid-column: 1;
-    grid-row: auto;
-    height: auto;
+  .vor-add__main-grid {
+    grid-template-columns: 1fr;
+    row-gap: 1rem;
   }
 
-  .vor-add__hero .vor-cover__wrap,
-  .vor-add__hero .vor-view__cover {
-    width: 260px;
-    height: 390px;
+  .vor-add__cover-col {
+    width: 100%;
+  }
+
+  .vor-add__meta-row--params {
+    grid-template-columns: 1fr;
+    row-gap: 0.65rem;
   }
 
   .vor-add__desc .vor-inline__desc {
     min-height: 8rem;
-  }
-}
-
-@media (width <= 1100px) {
-  .vor-add__hero {
-    grid-template-columns: 260px minmax(0, 1fr);
-    grid-template-rows: auto minmax(0, 1fr);
-  }
-
-  .vor-add__side {
-    grid-column: 1 / -1;
-    grid-row: 2;
   }
 }

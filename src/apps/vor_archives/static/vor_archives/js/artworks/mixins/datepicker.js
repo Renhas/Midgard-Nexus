@@ -10,6 +10,7 @@ import {
 export function getDatePickerMixin({ dateCursor = null } = {}) {
   return {
     dateOpen: false,
+    dateField: "releaseDate",
     dateCursor,
     dateView: "days",
     formatDate(iso) {
@@ -36,11 +37,19 @@ export function getDatePickerMixin({ dateCursor = null } = {}) {
       }
       return this.dateMonthLabel();
     },
-    toggleDateOpen() {
-      this.dateOpen = !this.dateOpen;
-      if (this.dateOpen) {
-        this.dateView = "days";
+    activeDateValue() {
+      return this[this.dateField] || "";
+    },
+    toggleDateOpen(field = "releaseDate") {
+      if (this.dateOpen && this.dateField === field) {
+        this.closeDatePopup();
+        return;
       }
+      this.dateField = field;
+      const current = this.activeDateValue();
+      this.dateCursor = current ? new Date(`${current}T00:00:00`) : new Date();
+      this.dateOpen = true;
+      this.dateView = "days";
     },
     closeDatePopup() {
       this.dateOpen = false;
@@ -99,16 +108,20 @@ export function getDatePickerMixin({ dateCursor = null } = {}) {
       this.dateCursor = cursor;
       this.dateView = "months";
     },
-    setReleaseDate(iso) {
-      this.releaseDate = iso;
+    setActiveDate(iso) {
+      this[this.dateField] = iso;
       this.dateOpen = false;
       this.dateView = "days";
       if (iso) {
         this.dateCursor = new Date(`${iso}T00:00:00`);
       }
     },
+    setReleaseDate(iso) {
+      this.dateField = "releaseDate";
+      this.setActiveDate(iso);
+    },
     setTodayDate() {
-      this.setReleaseDate(toIsoDate(new Date()));
+      this.setActiveDate(toIsoDate(new Date()));
     },
   };
 }

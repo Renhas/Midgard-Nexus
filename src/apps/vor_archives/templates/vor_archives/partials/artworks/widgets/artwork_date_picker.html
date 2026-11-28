@@ -1,10 +1,16 @@
-<div class="vor-date__wrap" {% if not is_add %}x-show="editing" x-cloak{% endif %} @click.outside="closeDatePopup()">
-  <button type="button" class="vor-date__trigger" @click="toggleDateOpen()">
-    <span x-text="releaseDate ? formatDate(releaseDate) : 'Выбрать'"></span>
-    <i class="bi bi-calendar3"></i>
-  </button>
-  {% include "vor_archives/partials/common/date_picker.html" %}
-</div>
-{% if not is_add %}
-  <input type="hidden" name="release_date" :value="releaseDate">
-{% endif %}
+{% with target_field=field|default:"releaseDate" %}
+  <div class="vor-date__wrap"
+       {% if not is_add %}x-show="editing" x-cloak{% endif %}
+       @click.outside="if (dateOpen && dateField === '{{ target_field }}') closeDatePopup()">
+    <button type="button" class="vor-date__trigger" @click="toggleDateOpen('{{ target_field }}')">
+      <span x-text="{{ target_field }} ? formatDate({{ target_field }}) : 'Выбрать'"></span>
+      <i class="bi bi-calendar3"></i>
+    </button>
+    <template x-if="dateOpen && dateField === '{{ target_field }}'">
+      {% include "vor_archives/partials/common/date_picker.html" %}
+    </template>
+  </div>
+  {% if not is_add %}
+    <input type="hidden" name="release_date" :value="releaseDate">
+  {% endif %}
+{% endwith %}

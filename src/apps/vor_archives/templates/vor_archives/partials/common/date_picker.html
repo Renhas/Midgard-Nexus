@@ -23,8 +23,8 @@
       <template x-for="cell in dateCells()" :key="cell.key">
         <button type="button"
                 class="vor-date__day"
-                :class="{ 'vor-date__day--muted': !cell.current, 'vor-date__day--selected': cell.iso === releaseDate }"
-                @click="setReleaseDate(cell.iso)"
+                :class="{ 'vor-date__day--muted': !cell.current, 'vor-date__day--selected': cell.iso === activeDateValue() }"
+                @click="setActiveDate(cell.iso)"
                 x-text="cell.day"></button>
       </template>
     </div>
@@ -49,6 +49,6 @@
   </div>
   <div class="vor-date__actions">
     <button type="button" class="vor-date__today" @click="setTodayDate()">Сегодня</button>
-    <button type="button" class="vor-date__clear" @click="setReleaseDate('')">Очистить</button>
+    <button type="button" class="vor-date__clear" @click="setActiveDate('')">Очистить</button>
   </div>
 </div>
