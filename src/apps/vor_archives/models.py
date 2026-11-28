@@ -275,6 +275,8 @@ class WorkRelation(models.Model):
 
 
 class UserWork(models.Model):
+    _skip_auto_completion: bool = False
+
     user = models.ForeignKey(
         "users.User", on_delete=models.CASCADE, related_name="user_works"
     )

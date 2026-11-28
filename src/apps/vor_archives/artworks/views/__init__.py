@@ -1,6 +1,7 @@
 from .crud import (
     artwork_list,
     artwork_add,
+    artwork_create_and_attach,
     artwork_work,
     artwork_delete,
     artwork_detail,

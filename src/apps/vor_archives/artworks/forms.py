@@ -41,22 +41,48 @@ class StyledModelForm(forms.ModelForm):
                 widget.attrs.setdefault("class", "form-control")
 
 
-class UserWorkForm(StyledModelForm):
-    class Meta:
-        model = UserWork
-        fields = ("status", "rating", "progress", "is_hidden", "owned_platforms")
-        labels = {
-            "status": "Статус",
-            "rating": "Рейтинг",
-            "progress": "Прогресс",
-            "is_hidden": "Скрыто",
-            "owned_platforms": "Платформы",
-        }
-        widgets = {
-            "rating": forms.NumberInput(attrs={"min": 1, "max": 10}),
-            "progress": forms.NumberInput(attrs={"min": 0, "step": "0.1"}),
-            "owned_platforms": forms.SelectMultiple(attrs={"size": 4}),
-        }
+class UserWorkForm(forms.Form):
+    """Validated personal UserWork tracking fields.
+
+    Missing or "0" rating is normalized to None.
+    Missing status defaults to PLANNING.
+    Negative progress is clamped to 0.
+    Out-of-range rating is rejected.
+    """
+
+    status = forms.ChoiceField(
+        choices=UserWorkStatusChoices.choices,
+        required=False,
+    )
+    rating = forms.IntegerField(required=False)
+    progress = forms.DecimalField(required=False)
+    is_hidden = forms.BooleanField(required=False)
+    times_completed = forms.IntegerField(required=False, min_value=0)
+    last_completed_date = forms.DateField(required=False, input_formats=["%Y-%m-%d"])
+    owned_platforms = forms.ModelMultipleChoiceField(
+        queryset=Platform.objects.all(),
+        required=False,
+    )
+
+    def clean_status(self):
+        return self.cleaned_data.get("status") or UserWorkStatusChoices.PLANNING
+
+    def clean_rating(self):
+        value = self.cleaned_data.get("rating")
+        if value is None or value == 0:
+            return None
+        if value < 1 or value > 10:
+            raise forms.ValidationError("Некорректный рейтинг")
+        return value
+
+    def clean_progress(self):
+        value = self.cleaned_data.get("progress")
+        if value is None or value < 0:
+            return Decimal("0")
+        return value
+
+    def clean_times_completed(self):
+        return self.cleaned_data.get("times_completed")
 
 
 class WorkBaseForm(StyledModelForm):
@@ -224,40 +250,11 @@ WORK_CONDITIONAL_REQUIRED = [
 ]
 
 
-class AttachWorkForm(forms.Form):
-    """Validated payload for artwork_attach.
-
-    Missing or "0" rating is normalized to None.
-    Missing status defaults to PLANNING.
-    Negative progress is clamped to 0.
-    Out-of-range rating is rejected.
-    """
+class AttachWorkForm(UserWorkForm):
+    """Validated payload for attaching an existing work."""
 
     work_type = forms.ChoiceField(choices=[(key, key) for key in WORK_MODELS])
     work_id = forms.IntegerField()
-    status = forms.ChoiceField(
-        choices=UserWorkStatusChoices.choices,
-        required=False,
-    )
-    rating = forms.IntegerField(required=False)
-    progress = forms.DecimalField(required=False)
-
-    def clean_status(self):
-        return self.cleaned_data.get("status") or UserWorkStatusChoices.PLANNING
-
-    def clean_rating(self):
-        value = self.cleaned_data.get("rating")
-        if value is None or value == 0:
-            return None
-        if value < 1 or value > 10:
-            raise forms.ValidationError("Некорректный рейтинг")
-        return value
-
-    def clean_progress(self):
-        value = self.cleaned_data.get("progress")
-        if value is None or value < 0:
-            return Decimal("0")
-        return value
 
 
 class QuickUpdateForm(forms.Form):

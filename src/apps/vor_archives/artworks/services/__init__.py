@@ -5,7 +5,9 @@ from .queries import (
 from .works import (
     AlreadyAttached,
     get_work,
+    attach_work,
     attach_work_from_form,
+    create_and_attach_work,
     get_user_work,
     list_user_works,
     save_work_with_relations,

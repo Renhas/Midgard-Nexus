@@ -12,9 +12,11 @@ from apps.vor_archives.models import UserWork
 from apps.vor_archives.artworks.forms import (
     RelationsForm,
     UserWorkEditForm,
+    UserWorkForm,
 )
 from apps.vor_archives.artworks.presenters import build_overlay_context
 from apps.vor_archives.artworks.services import (
+    create_and_attach_work,
     delete_user_works,
     get_user_collection,
     get_user_work,
@@ -65,6 +67,39 @@ def artwork_list(request):
     )
 
 
+def _bind_work_forms(request, work_form_class):
+    post = request.POST.copy()
+    for name in ("authors", "tags", "genres", "platforms", "owned_platforms"):
+        ids = parse_id_list(request, name)
+        post.setlist(name, [str(item) for item in ids])
+    return post, work_form_class(post, request.FILES), RelationsForm(post)
+
+
+def _work_created_payload(work, type_key, user_work=None):
+    meta = progress_meta_for_work(work)
+    return {
+        "ok": True,
+        "work_id": work.pk,
+        "work_type": type_key,
+        "title": work.title,
+        "attached": user_work is not None,
+        "user_work_id": user_work.pk if user_work is not None else None,
+        "progressMax": meta["maximum"],
+        "progressUnit": meta["unit"],
+        "progressStep": meta["step"],
+    }
+
+
+def _validation_error_response(error):
+    message = (
+        " ".join(error.messages) if getattr(error, "messages", None) else str(error)
+    )
+    return JsonResponse(
+        {"ok": False, "errors": {"__all__": [{"message": message}]}},
+        status=400,
+    )
+
+
 @login_required
 @require_http_methods(["GET", "POST"])
 def artwork_add(request):
@@ -73,12 +108,7 @@ def artwork_add(request):
         work_form_class = get_work_form_class(type_key)
         if work_form_class is None:
             return HttpResponseBadRequest("Неизвестный тип")
-        post = request.POST.copy()
-        for name in ("authors", "tags", "genres", "platforms"):
-            ids = parse_id_list(request, name)
-            post.setlist(name, [str(item) for item in ids])
-        work_form = work_form_class(post, request.FILES)
-        relations_form = RelationsForm(post)
+        _, work_form, relations_form = _bind_work_forms(request, work_form_class)
 
         if work_form.is_valid() and relations_form.is_valid():
             try:
@@ -86,27 +116,8 @@ def artwork_add(request):
                     work_form, relations_form.cleaned_data["relations_json"]
                 )
             except ValidationError as error:
-                message = (
-                    " ".join(error.messages)
-                    if getattr(error, "messages", None)
-                    else str(error)
-                )
-                return JsonResponse(
-                    {"ok": False, "errors": {"__all__": [{"message": message}]}},
-                    status=400,
-                )
-            meta = progress_meta_for_work(work)
-            return JsonResponse(
-                {
-                    "ok": True,
-                    "work_id": work.pk,
-                    "work_type": type_key,
-                    "title": work.title,
-                    "progressMax": meta["maximum"],
-                    "progressUnit": meta["unit"],
-                    "progressStep": meta["step"],
-                }
-            )
+                return _validation_error_response(error)
+            return JsonResponse(_work_created_payload(work, type_key))
         return JsonResponse(
             {"ok": False, "errors": work_form.errors.get_json_data()},
             status=400,
@@ -118,6 +129,7 @@ def artwork_add(request):
         {
             "add_opts": {
                 "saveUrl": reverse("vor_archives:artworks:add"),
+                "saveAndAttachUrl": reverse("vor_archives:artworks:create_and_attach"),
                 "searchUrl": reverse("vor_archives:artworks:search"),
                 "previewUrl": reverse("vor_archives:artworks:preview"),
                 "attachUrl": reverse("vor_archives:artworks:attach"),
@@ -131,6 +143,38 @@ def artwork_add(request):
             "work_types": WORK_TYPE_REGISTRY.values(),
         },
     )
+
+
+@login_required
+@require_POST
+def artwork_create_and_attach(request):
+    type_key = request.POST.get("work_type", "book")
+    work_form_class = get_work_form_class(type_key)
+    if work_form_class is None:
+        return HttpResponseBadRequest("Неизвестный тип")
+
+    post, work_form, relations_form = _bind_work_forms(request, work_form_class)
+    user_work_form = UserWorkForm(post)
+
+    work_valid = work_form.is_valid()
+    relations_valid = relations_form.is_valid()
+    user_work_valid = user_work_form.is_valid()
+
+    if work_valid and relations_valid and user_work_valid:
+        try:
+            work, user_work = create_and_attach_work(
+                request.user,
+                work_form,
+                relations_form.cleaned_data["relations_json"],
+                user_work_form,
+            )
+        except ValidationError as error:
+            return _validation_error_response(error)
+        return JsonResponse(_work_created_payload(work, type_key, user_work))
+
+    errors = work_form.errors.get_json_data()
+    errors.update(user_work_form.errors.get_json_data())
+    return JsonResponse({"ok": False, "errors": errors}, status=400)
 
 
 @login_required

@@ -22,10 +22,13 @@ def userwork_pre_save(sender, instance, raw=False, **kwargs):
     old_status = old_instance.status if old_instance else None
 
     instance._completed_transition = False
+    skip_auto = instance._skip_auto_completion
+    instance._skip_auto_completion = False
 
     if new_status == UserWorkStatusChoices.COMPLETED and old_status != new_status:
-        instance.times_completed += 1
-        instance.last_completed_date = timezone.now().date()
+        if not skip_auto:
+            instance.times_completed += 1
+            instance.last_completed_date = timezone.now().date()
         instance._completed_transition = True
 
     instance._old_status = old_status

@@ -7,6 +7,7 @@ app_name = "artworks"
 urlpatterns = [
     path("", views.artwork_list, name="list"),
     path("new/", views.artwork_add, name="add"),
+    path("new/attach/", views.artwork_create_and_attach, name="create_and_attach"),
     path("search/", views.artwork_search, name="search"),
     path("library-search/", views.artwork_library_search, name="library_search"),
     path("reorder/", views.artwork_reorder, name="reorder"),

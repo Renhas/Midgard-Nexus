@@ -163,56 +163,95 @@ def delete_user_works(user, ids):
 def _attach_work(user, work, cleaned_user_data=None):
     """Create UserWork for a work instance. Internal helper.
 
-    cleaned_user_data may contain status, rating, progress, order_position
-    and owned_platforms (m2m, set after creation).
+    cleaned_user_data may contain status, rating, progress, order_position,
+    is_hidden, times_completed, last_completed_date, owned_platforms and
+    skip_auto_completion.
     """
     defaults = {}
     m2m_platforms = None
+    skip_auto = False
     if cleaned_user_data:
         for key, value in cleaned_user_data.items():
             if key == "owned_platforms":
                 m2m_platforms = value
+            elif key == "skip_auto_completion":
+                skip_auto = bool(value)
             else:
                 defaults[key] = value
     if "order_position" not in defaults:
         defaults["order_position"] = UserWork.next_position(user)
-    user_work, created = UserWork.objects.get_or_create(
+
+    existing = get_user_work(user, work)
+    if existing is not None:
+        return existing, False
+
+    user_work = UserWork(
         user=user,
         work_content_type=ct_for(work),
         work_object_id=work.pk,
-        defaults=defaults,
+        **defaults,
     )
-    if created and m2m_platforms is not None:
+    if skip_auto:
+        user_work._skip_auto_completion = True
+    user_work.save()
+
+    if m2m_platforms is not None:
         user_work.owned_platforms.set(m2m_platforms)
-    return user_work, created
+    return user_work, True
 
 
 @transaction.atomic
-def attach_work_from_form(user, form):
-    """Attach a work using validated AttachWorkForm data.
+def attach_work(user, work, user_work_form):
+    """Attach a work to user using validated UserWorkForm data.
 
     Raises AlreadyAttached if the user already owns the work.
-    Clamps progress to the work maximum.
+    Clamps progress to the work maximum and filters owned_platforms to valid game platforms.
     """
-    type_key = form.cleaned_data["work_type"]
-    work = get_work(type_key, form.cleaned_data["work_id"])
     if user_has_work(user, work):
         raise AlreadyAttached(work)
-    original_progress = form.cleaned_data["progress"]
-    user_work, created = _attach_work(
-        user,
-        work,
-        {
-            "status": form.cleaned_data["status"],
-            "rating": form.cleaned_data["rating"],
-            "progress": original_progress,
-        },
-    )
+
+    cleaned = user_work_form.cleaned_data
+    explicit_completions = cleaned.get("times_completed")
+    explicit_completed_date = cleaned.get("last_completed_date")
+    original_progress = cleaned["progress"]
+
+    user_data = {
+        "status": cleaned["status"],
+        "rating": cleaned["rating"],
+        "progress": original_progress,
+        "is_hidden": cleaned.get("is_hidden", False),
+        "times_completed": explicit_completions or 0,
+        "last_completed_date": explicit_completed_date,
+        "skip_auto_completion": (
+            explicit_completions is not None or explicit_completed_date is not None
+        ),
+    }
+    if work_type_key(work) == "game" and cleaned.get("owned_platforms"):
+        valid_ids = set(work.platforms.values_list("pk", flat=True))
+        user_data["owned_platforms"] = [
+            p for p in cleaned["owned_platforms"] if p.pk in valid_ids
+        ]
+
+    user_work, created = _attach_work(user, work, user_data)
     if created:
         clamp_progress(user_work)
         if user_work.progress != original_progress:
             user_work.save(update_fields=["progress"])
     return user_work, created
+
+
+def attach_work_from_form(user, form):
+    """Resolve target work from AttachWorkForm and attach it to user."""
+    work = get_work(form.cleaned_data["work_type"], form.cleaned_data["work_id"])
+    return attach_work(user, work, form)
+
+
+@transaction.atomic
+def create_and_attach_work(user, work_form, relations, user_work_form):
+    """Atomically create a work with relations and attach it to user."""
+    work = save_work_with_relations(work_form, relations)
+    user_work, _ = attach_work(user, work, user_work_form)
+    return work, user_work
 
 
 def relation_label(relation_type, direction="out"):
